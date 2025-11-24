@@ -1,0 +1,24 @@
+<Bookings>
+    <Booking>
+        <Reference>BKG-1001</Reference>
+        <CustomerCode>10001</CustomerCode>
+        <CustomerName>John Doe</CustomerName>
+        <Email>john.doe@example.com</Email>
+        <BookingDate>2025-10-19</BookingDate>
+        <ServiceType>Gym</ServiceType>
+        <Amount>250.00</Amount>
+        <Currency>AED</Currency>
+        <Status>Confirmed</Status>
+    </Booking>
+    <Booking>
+        <Reference>BKG-1002</Reference>
+        <CustomerCode>10002</CustomerCode>
+        <CustomerName>Jane Smith</CustomerName>
+        <Email>jane.smith@example.com</Email>
+        <BookingDate>2025-10-20</BookingDate>
+        <ServiceType>Pool</ServiceType>
+        <Amount>150.00</Amount>
+        <Currency>AED</Currency>
+        <Status>Pending</Status>
+    </Booking>
+</Bookings>

@@ -1,0 +1,58 @@
+#%RAML 1.0
+title: Experience Booking API
+version: v1
+
+/v1/bookings/{reference}:
+  get:
+    description: Client-facing endpoint to fetch booking details. Supports Content Negotiation (JSON/XML).
+    responses:
+      200:
+        body:
+          application/json:
+            example: |
+              {
+                "reference": "BKG-1001",
+                "customer": {
+                  "code": "10001",
+                  "name": "John Doe",
+                  "email": "john.doe@example.com"
+                },
+                "details": {
+                  "serviceType": "Gym",
+                  "amount": 250.00,
+                  "currency": "AED"
+                },
+                "status": "Confirmed",
+                "bookingDate": "2025-10-19",
+                "guests": [
+                  { "name": "Mike Jordan", "age": 35 },
+                  { "name": "Sarah Connor", "age": 29 }
+                ]
+              }
+          application/xml:
+            example: |
+              <Booking>
+                <reference>BKG-1001</reference>
+                <customer>
+                  <code>10001</code>
+                  <name>John Doe</name>
+                  <email>john.doe@example.com</email>
+                </customer>
+                <details>
+                  <serviceType>Gym</serviceType>
+                  <amount>250.00</amount>
+                  <currency>AED</currency>
+                </details>
+                <status>Confirmed</status>
+                <bookingDate>2025-10-19</bookingDate>
+                <guests>
+                  <guest>
+                    <name>Mike Jordan</name>
+                    <age>35</age>
+                  </guest>
+                  <guest>
+                    <name>Sarah Connor</name>
+                    <age>29</age>
+                  </guest>
+                </guests>
+              </Booking>

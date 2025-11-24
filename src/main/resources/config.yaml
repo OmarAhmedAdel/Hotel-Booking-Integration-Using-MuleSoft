@@ -1,0 +1,5 @@
+http:
+  port:
+    system: "8081"
+    process: "8082"
+    experience: "8083"

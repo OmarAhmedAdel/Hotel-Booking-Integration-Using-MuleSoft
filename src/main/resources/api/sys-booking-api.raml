@@ -1,0 +1,23 @@
+#%RAML 1.0
+title: System Booking API
+version: v1
+
+/booking/{reference}:
+  get:
+    description: Reads booking and guest details from local XML files.
+    responses:
+      200:
+        body:
+          application/xml:
+            example: |
+              <Result>
+                <Booking>
+                  <Reference>BKG-1001</Reference>
+                  <Status>Confirmed</Status>
+                </Booking>
+                <Guests>
+                  <Guest>
+                    <Name>Mike Jordan</Name>
+                  </Guest>
+                </Guests>
+              </Result>

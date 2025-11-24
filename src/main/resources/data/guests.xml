@@ -1,0 +1,17 @@
+<Guests>
+    <Guest>
+        <BookingReference>BKG-1001</BookingReference>
+        <Name>Mike Jordan</Name>
+        <Age>35</Age>
+    </Guest>
+    <Guest>
+        <BookingReference>BKG-1001</BookingReference>
+        <Name>Sarah Connor</Name>
+        <Age>29</Age>
+    </Guest>
+    <Guest>
+        <BookingReference>BKG-1002</BookingReference>
+        <Name>Tom Hardy</Name>
+        <Age>40</Age>
+    </Guest>
+</Guests>

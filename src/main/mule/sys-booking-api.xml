@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:file="http://www.mulesoft.org/schema/mule/file" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd">
+    <http:listener-config name="sys-booking-api-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="${http.port.system}" />
+    </http:listener-config>
+    <apikit:config name="sys-booking-api-config" api="sys-booking-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <flow name="sys-booking-api-main">
+        <http:listener config-ref="sys-booking-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="sys-booking-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:BAD_REQUEST">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="sys-booking-api-console">
+        <http:listener config-ref="sys-booking-api-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="sys-booking-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="get:\booking\(reference):sys-booking-api-config">
+        <logger level="INFO" doc:name="Log Start" doc:id="e22ea217-53d2-48bd-a8fe-aa3c2646f2f6" message='#[output application/json&#10;---&#10;{&#10;    "status": "System API Received Request",&#10;    "correlationId": correlationId,&#10;    "reference": attributes.uriParams.reference,&#10;    "timestamp": now()&#10;}]' />
+		<set-variable value="#[attributes.uriParams.reference]" doc:name="Set Booking Ref" doc:id="06674214-1887-4428-b239-8e2575a94716" variableName="bookingRef"/>
+		<file:read doc:name="Read Bookings" doc:id="a1bc1782-3ea3-4ecc-857d-7957cef018e2" path="#[p('app.home') ++ '/data/bookings.xml']" outputMimeType="application/xml" timeBetweenSizeCheckUnit="HOURS" target="bookingsData"/>
+		<file:read doc:name="Read Guests" doc:id="a6cc59d6-4dd1-444a-8312-127fb672e0ec" path="#[p('app.home') ++ '/data/guests.xml']" outputMimeType="application/xml" target="guestsData"/>
+        <ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/xml
+var targetRef = vars.bookingRef as String
+var bookingData = (vars.bookingsData as Object).Bookings
+var guestData = (vars.guestsData as Object).Guests
+---
+{
+    Result: {
+        (bookingData.*Booking filter (trim($.Reference) == trim(targetRef))),
+
+        Guests: {
+            (guestData.*Guest filter (trim($.BookingReference) == trim(targetRef)) map (item) -> {
+                Guest: item
+            })
+        }
+    }
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+		<choice doc:name="Not Found" doc:id="5bb2e5e9-8202-4981-9490-b2f479aab1a7" >
+			<when expression="#[isEmpty(payload.Result.Reference)]">
+				<set-variable value="404" doc:name="Set HTTP Status" doc:id="1bf460b1-308e-439a-84f2-5c1cf070538c" variableName="httpStatus" />
+				<ee:transform doc:name="Transform Message" doc:id="a2e31d96-c44b-47be-836f-6a185749fff0" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/xml
+---
+{ Error: "Booking not found" }]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+		</choice>
+		<logger level="INFO" doc:name="Log End" doc:id="7d7a75a0-06b6-4f5f-b581-c2bb89905b0a" message='#[output application/json&#10;---&#10;{&#10;    "status": "System API Response Sent",&#10;    "correlationId": correlationId,&#10;    "responseStatus": attributes.statusCode default 200&#10;}]' />
+		<error-handler ref="Global_Error_Handler" />
+    </flow>
+</mule>

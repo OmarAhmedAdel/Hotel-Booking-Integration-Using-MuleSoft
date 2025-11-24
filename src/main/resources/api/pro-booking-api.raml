@@ -1,0 +1,18 @@
+#%RAML 1.0
+title: Process Booking API
+version: v1
+
+/process/booking/{reference}:
+  get:
+    description: Orchestrates data from System API and transforms to JSON
+    responses:
+      200:
+        body:
+          application/json:
+            example: |
+              {
+                "reference": "BKG-1001",
+                "customer": { "name": "John Doe" },
+                "details": { "amount": 250.00 },
+                "guests": [ { "name": "Mike Jordan" } ]
+              }
